@@ -10,3 +10,4 @@ envOverride:
     PULUMI_API: https://api.pulumi-staging.io
 esc:
     enabled: true
+npmTrustedPublishing: true
