@@ -1,5 +1,7 @@
 template: native
 provider: command
+nugetTrustedPublishing: true
+pypiTrustedPublishing: true
 major-version: 0
 pulumiVersionFile: .pulumi.version
 providerDefaultBranch: main
