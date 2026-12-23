@@ -403,15 +403,15 @@ def run(add_previous_output_in_env: Optional[_builtins.bool] = None,
         stderr=pulumi.get(__ret__, 'stderr'),
         stdin=pulumi.get(__ret__, 'stdin'),
         stdout=pulumi.get(__ret__, 'stdout'))
-def run_output(add_previous_output_in_env: pulumi.Input[Optional[Optional[_builtins.bool]]] = None,
-               archive_paths: pulumi.Input[Optional[Optional[Sequence[_builtins.str]]]] = None,
-               asset_paths: pulumi.Input[Optional[Optional[Sequence[_builtins.str]]]] = None,
+def run_output(add_previous_output_in_env: pulumi.Input[Optional[_builtins.bool]] = None,
+               archive_paths: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+               asset_paths: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
                command: pulumi.Input[Optional[_builtins.str]] = None,
-               dir: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
-               environment: pulumi.Input[Optional[Optional[Mapping[str, _builtins.str]]]] = None,
-               interpreter: pulumi.Input[Optional[Optional[Sequence[_builtins.str]]]] = None,
-               logging: pulumi.Input[Optional[Optional['Logging']]] = None,
-               stdin: pulumi.Input[Optional[Optional[_builtins.str]]] = None,
+               dir: pulumi.Input[Optional[_builtins.str]] = None,
+               environment: pulumi.Input[Optional[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
+               interpreter: pulumi.Input[Optional[Sequence[pulumi.Input[_builtins.str]]]] = None,
+               logging: pulumi.Input[Optional['Logging']] = None,
+               stdin: pulumi.Input[Optional[_builtins.str]] = None,
                opts: Optional[Union[pulumi.InvokeOptions, pulumi.InvokeOutputOptions]] = None) -> pulumi.Output[RunResult]:
     """
     A local command to be executed unconditionally.
