@@ -54,7 +54,7 @@ jobs:
         owner: ${{ github.repository_owner }}
     - id: version
       name: Set Provider Version
-      uses: pulumi/provider-version-action@5bc7d9ac0a3cb1c1459041f01e992984cd08399c # v2.1.0
+      uses: pulumi/provider-version-action@c4f719182e607d0d8322f148f168d3372838e681 # v2.0.0
       with:
         set-env: PROVIDER_VERSION
       env:
@@ -149,7 +149,7 @@ jobs:
         owner: ${{ github.repository_owner }}
     - id: version
       name: Set Provider Version
-      uses: pulumi/provider-version-action@5bc7d9ac0a3cb1c1459041f01e992984cd08399c # v2.1.0
+      uses: pulumi/provider-version-action@c4f719182e607d0d8322f148f168d3372838e681 # v2.0.0
       with:
         set-env: PROVIDER_VERSION
       env:
@@ -160,7 +160,14 @@ jobs:
         github_token: ${{ steps.app-auth.outputs.token }}
     - name: Download Provider Binary
       uses: ./.github/actions/download-provider
+    - name: Write test provider archive checksum
+      shell: bash
+      run: |
+        digest=$(sha256sum bin/provider.tar.gz)
+        printf '{"linux-amd64":"sha256:%s"}\n' "${digest%% *}" > "$RUNNER_TEMP/test-plugin-checksums.json"
     - name: Generate SDK
+      env:
+        PLUGIN_CHECKSUMS_FILE: ${{ runner.temp }}/test-plugin-checksums.json
       run: make ${{ matrix.language }}_sdk
     - name: Check worktree clean
       id: worktreeClean
@@ -180,7 +187,7 @@ jobs:
     - name: Upload artifacts
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: ${{ matrix.language  }}-sdk.tar.gz
+        name: test-${{ matrix.language  }}-sdk.tar.gz
         path: ${{ github.workspace}}/sdk/${{ matrix.language }}.tar.gz
     - if: failure() && github.event_name == 'push'
       name: Notify Slack
@@ -236,7 +243,7 @@ jobs:
         owner: ${{ github.repository_owner }}
     - id: version
       name: Set Provider Version
-      uses: pulumi/provider-version-action@5bc7d9ac0a3cb1c1459041f01e992984cd08399c # v2.1.0
+      uses: pulumi/provider-version-action@c4f719182e607d0d8322f148f168d3372838e681 # v2.0.0
       with:
         set-env: PROVIDER_VERSION
       env:
@@ -252,6 +259,7 @@ jobs:
       uses: ./.github/actions/download-sdk
       with:
         language: ${{ matrix.language }}
+        artifact-prefix: test-
     - name: Update path
       run: echo "${{ github.workspace }}/bin" >> "$GITHUB_PATH"
     - name: Install Node dependencies
@@ -314,7 +322,7 @@ jobs:
         owner: ${{ github.repository_owner }}
     - id: version
       name: Set Provider Version
-      uses: pulumi/provider-version-action@5bc7d9ac0a3cb1c1459041f01e992984cd08399c # v2.1.0
+      uses: pulumi/provider-version-action@c4f719182e607d0d8322f148f168d3372838e681 # v2.0.0
       with:
         set-env: PROVIDER_VERSION
       env:
@@ -357,6 +365,94 @@ jobs:
       with:
         args: -p 3 -f .goreleaser.prerelease.yml --clean --skip=validate --timeout 60m0s
         version: latest
+    - name: Write provider archive checksums
+      shell: bash
+      env:
+        RELEASE_VERSION: ${{ steps.version.outputs.version }}
+      run: |
+        python3 - <<'PYTHON'
+        import hashlib
+        import itertools
+        import json
+        import os
+        from pathlib import Path
+
+        checksums = {}
+        for system, arch in itertools.product(("darwin", "linux", "windows"), ("amd64", "arm64")):
+            platform = f"{system}-{arch}"
+            archive = Path("dist") / (
+                f"pulumi-resource-{os.environ['PROVIDER']}-v{os.environ['RELEASE_VERSION']}-{platform}.tar.gz"
+            )
+            with archive.open("rb") as stream:
+                checksums[platform] = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+        Path("dist/plugin-checksums.json").write_text(json.dumps(checksums, indent=2) + "\n")
+        PYTHON
+    - name: Upload provider archive checksums
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: provider-archive-checksums
+        path: dist/plugin-checksums.json
+        if-no-files-found: error
+    - name: Build release SDK (nodejs)
+      env:
+        PLUGIN_CHECKSUMS_FILE: ${{ github.workspace }}/dist/plugin-checksums.json
+      run: make nodejs_sdk
+    - name: Tar release SDK (nodejs)
+      run: tar -zcf sdk/nodejs.tar.gz -C sdk/nodejs .
+    - name: Upload release SDK (nodejs)
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: nodejs-sdk.tar.gz
+        path: sdk/nodejs.tar.gz
+        if-no-files-found: error
+    - name: Build release SDK (python)
+      env:
+        PLUGIN_CHECKSUMS_FILE: ${{ github.workspace }}/dist/plugin-checksums.json
+      run: make python_sdk
+    - name: Tar release SDK (python)
+      run: tar -zcf sdk/python.tar.gz -C sdk/python .
+    - name: Upload release SDK (python)
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: python-sdk.tar.gz
+        path: sdk/python.tar.gz
+        if-no-files-found: error
+    - name: Build release SDK (dotnet)
+      env:
+        PLUGIN_CHECKSUMS_FILE: ${{ github.workspace }}/dist/plugin-checksums.json
+      run: make dotnet_sdk
+    - name: Tar release SDK (dotnet)
+      run: tar -zcf sdk/dotnet.tar.gz -C sdk/dotnet .
+    - name: Upload release SDK (dotnet)
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: dotnet-sdk.tar.gz
+        path: sdk/dotnet.tar.gz
+        if-no-files-found: error
+    - name: Build release SDK (go)
+      env:
+        PLUGIN_CHECKSUMS_FILE: ${{ github.workspace }}/dist/plugin-checksums.json
+      run: make go_sdk
+    - name: Tar release SDK (go)
+      run: tar -zcf sdk/go.tar.gz -C sdk/go .
+    - name: Upload release SDK (go)
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: go-sdk.tar.gz
+        path: sdk/go.tar.gz
+        if-no-files-found: error
+    - name: Build release SDK (java)
+      env:
+        PLUGIN_CHECKSUMS_FILE: ${{ github.workspace }}/dist/plugin-checksums.json
+      run: make java_sdk
+    - name: Tar release SDK (java)
+      run: tar -zcf sdk/java.tar.gz -C sdk/java .
+    - name: Upload release SDK (java)
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: java-sdk.tar.gz
+        path: sdk/java.tar.gz
+        if-no-files-found: error
     - if: failure() && github.event_name == 'push'
       name: Notify Slack
       uses: 8398a7/action-slack@77eaa4f1c608a7d68b38af4e3f739dcd8cba273e # v3.19.0
