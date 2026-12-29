@@ -120,7 +120,7 @@ jobs:
         permission-contents: read
     - id: version
       name: Set Provider Version
-      uses: pulumi/provider-version-action@5bc7d9ac0a3cb1c1459041f01e992984cd08399c # v2.1.0
+      uses: pulumi/provider-version-action@c4f719182e607d0d8322f148f168d3372838e681 # v2.0.0
       with:
         set-env: PROVIDER_VERSION
       env:
@@ -290,7 +290,7 @@ jobs:
         permission-contents: read
     - id: version
       name: Set Provider Version
-      uses: pulumi/provider-version-action@5bc7d9ac0a3cb1c1459041f01e992984cd08399c # v2.1.0
+      uses: pulumi/provider-version-action@c4f719182e607d0d8322f148f168d3372838e681 # v2.0.0
       with:
         set-env: PROVIDER_VERSION
       env:
@@ -310,7 +310,14 @@ jobs:
     - name: Restore Binary Permissions
       run: find ${{ github.workspace }} -name "pulumi-*-${{ env.PROVIDER }}" -print
         -exec chmod +x {} \;
+    - name: Write test provider archive checksum
+      shell: bash
+      run: |
+        digest=$(sha256sum bin/provider.tar.gz)
+        printf '{"linux-amd64":"sha256:%s"}\n' "${digest%% *}" > "$RUNNER_TEMP/test-plugin-checksums.json"
     - name: Generate SDK
+      env:
+        PLUGIN_CHECKSUMS_FILE: ${{ runner.temp }}/test-plugin-checksums.json
       run: make ${{ matrix.language }}_sdk
     - name: Check worktree clean
       id: worktreeClean
@@ -457,7 +464,7 @@ jobs:
         permission-contents: read
     - id: version
       name: Set Provider Version
-      uses: pulumi/provider-version-action@5bc7d9ac0a3cb1c1459041f01e992984cd08399c # v2.1.0
+      uses: pulumi/provider-version-action@c4f719182e607d0d8322f148f168d3372838e681 # v2.0.0
       with:
         set-env: PROVIDER_VERSION
       env:
