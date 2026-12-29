@@ -12,6 +12,10 @@ VERSION_PATH    := ${PROVIDER_PATH}/pkg/version.Version
 
 PULUMI          ?= pulumi
 
+# Optional checksums for the provider archives used by this build.
+PLUGIN_CHECKSUMS_FILE ?=
+PLUGIN_CHECKSUMS_ARG = $(if $(PLUGIN_CHECKSUMS_FILE),--plugin-checksums "$(PLUGIN_CHECKSUMS_FILE)")
+
 SCHEMA_FILE     := provider/cmd/pulumi-resource-command/schema.json
 export GOPATH   := $(shell go env GOPATH)
 
@@ -52,7 +56,7 @@ codegen: $(SCHEMA_FILE) sdk/dotnet sdk/go sdk/nodejs sdk/python sdk/java
 .PHONY: sdk/%
 sdk/%: $(SCHEMA_FILE)
 	rm -rf $@
-	$(PULUMI) package gen-sdk --language $* $(SCHEMA_FILE) --version "${VERSION_GENERIC}"
+	$(PULUMI) package gen-sdk --language $* $(SCHEMA_FILE) --version "${VERSION_GENERIC}" $(PLUGIN_CHECKSUMS_ARG)
 
 sdk/java: $(SCHEMA_FILE)
 	rm -rf $@
@@ -60,7 +64,7 @@ sdk/java: $(SCHEMA_FILE)
 
 sdk/python: $(SCHEMA_FILE)
 	rm -rf $@
-	$(PULUMI) package gen-sdk --language python $(SCHEMA_FILE) --version "${VERSION_GENERIC}"
+	$(PULUMI) package gen-sdk --language python $(SCHEMA_FILE) --version "${VERSION_GENERIC}" $(PLUGIN_CHECKSUMS_ARG)
 	cp README.md ${PACKDIR}/python/
 
 sdk/dotnet: $(SCHEMA_FILE)
