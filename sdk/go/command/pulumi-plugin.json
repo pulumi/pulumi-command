@@ -1,5 +1,13 @@
 {
   "resource": true,
   "name": "command",
-  "version": "1.0.0-alpha.0+dev"
+  "version": "1.4.0-alpha.1",
+  "checksums": {
+    "darwin-amd64": "nwUB9U0EoBE/aCDpGzhI2ii6pzdUxxpO8B5UxyllKD8=",
+    "darwin-arm64": "ZyCiluGPObhojm/Ai+NOqNZti9+Sy/teuvp8m2G6WlU=",
+    "linux-amd64": "M69DNc0/4k+Bae7aQbhUKBHbeQRFs195aLH+Gfh4F7Q=",
+    "linux-arm64": "/q2Jmq+7gF4MEXrqn+o2l9sF2F4NeXfcJ3N4tiAxknE=",
+    "windows-amd64": "dzAKQDufUssNhaGHzMCaVb01ajYcoz0qbkufwrRmLDQ=",
+    "windows-arm64": "0gDFpz8KZhyvDcmJ6FCnKqd1uErS0IZVnlRs19AS7Aw="
+  }
 }
