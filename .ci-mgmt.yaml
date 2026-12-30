@@ -1,5 +1,6 @@
 template: native
 provider: command
+providerArchiveChecksums: true
 nugetTrustedPublishing: true
 pypiTrustedPublishing: true
 major-version: 0
