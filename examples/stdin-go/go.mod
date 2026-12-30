@@ -3,7 +3,7 @@ module goaws
 go 1.26.6
 
 require (
-	github.com/pulumi/pulumi-command/sdk v1.4.0-alpha.0
+	github.com/pulumi/pulumi-command/sdk v1.4.0-alpha.1
 	github.com/pulumi/pulumi/sdk/v3 v3.278.0
 )
 
